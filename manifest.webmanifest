@@ -1,0 +1,35 @@
+{
+  "name": "tegu",
+  "short_name": "tegu",
+  "description": "Tu plata, bajo control.",
+  "lang": "es-PY",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F7FD",
+  "theme_color": "#002558",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nuevo movimiento",
+      "url": "./?nuevo=1"
+    },
+    {
+      "name": "Por confirmar",
+      "url": "./?ir=inbox"
+    }
+  ]
+}

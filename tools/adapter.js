@@ -115,7 +115,7 @@ function authMsg(t,err){$('setupStatus').textContent=t||'';$('setupStatus').clas
 function showAuth(msg){
   $('setup').hidden=false;document.body.classList.add('lock');authStep('authStart');authMsg(msg,!!msg);
   if(!TEGU_OK){authMsg('tegu todavía no está conectado a su base de datos. Mientras tanto podés ver la demo.',true);$('authEmailForm').hidden=true;return;}
-  $('authGoogle').hidden=!TEGU_CFG.google;$('authOr').hidden=!TEGU_CFG.google;
+  $('authGoogle').hidden=!TEGU_CFG.google;$('authPasskey').hidden=!teguPkSupported();$('authOr').hidden=!(TEGU_CFG.google||teguPkSupported());$('authPasskeyLbl').textContent=teguPkLabel('Entrar con');
   setTimeout(()=>$('authEmail').focus(),60);
 }
 async function sendCode(){
@@ -159,7 +159,7 @@ async function teguAfterLogin(session){
 }
 async function teguBoot(){
   if(!TEGU_OK){if(store.get('fc_demo')){demo=true;load();}else showAuth();return;}
-  sb=supabase.createClient(TEGU_CFG.url,TEGU_CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+  sb=supabase.createClient(TEGU_CFG.url,TEGU_CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',experimental:{passkey:true}}});
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT'&&teguUser){teguUser=null;store.del('tegu_cache');location.reload();}else if(ev==='SIGNED_IN'&&session&&!teguUser){teguAfterLogin(session);}});
   const {data:{session}}=await sb.auth.getSession();
   if(session)return teguAfterLogin(session);
@@ -172,6 +172,7 @@ function teguPaid(){return !!(teguProfile&&teguProfile.paid_until&&teguProfile.p
 function teguBuyLink(){const n=String(TEGU_CFG.whatsapp||'').replace(/\D/g,'');const t='Hola! Quiero activar mi plan de tegu. Mi correo es '+(teguUser?teguUser.email:'');return n?'https://wa.me/'+n+'?text='+encodeURIComponent(t):'mailto:'+(TEGU_CFG.email||'')+'?subject=Plan%20tegu&body='+encodeURIComponent(t);}
 function teguAfterData(){
   if(demo||!teguUser||!teguProfile)return;
+  teguPkRender();teguPkOffer();
   const name=teguProfile.nombre||'';$('helloName').textContent=name?'Hola, '+name.split(' ')[0]:'Hola';
   const left=teguDaysLeft(),paid=teguPaid(),n=$('notice');
   if(!paid&&left<=0){n.hidden=false;n.className='notice error';n.replaceChildren(h('span',null,'Tu prueba gratis terminó. Tus datos siguen acá: podés verlos y descargarlos. Para seguir anotando, '),h('a',{href:teguBuyLink(),target:'_blank',rel:'noopener'},'activá tu plan'),'.');}
@@ -231,3 +232,30 @@ function teguDetailActions(r){
   $('tcNewLimit').addEventListener('input',()=>{const v=$('tcNewLimit').value.replace(/\D/g,'');$('tcNewLimit').value=v?fmtNum(Number(v)):'';});
   box.addEventListener('submit',async e=>{e.preventDefault();if(demo||!teguUser)return financeStatus('tcNewStatus','Entrá a tu cuenta para guardar.',true);try{const lim=$('tcNewLimit').value.replace(/\D/g,'');await rpc('crearTarjeta',{banco:$('tcNewBank').value,nombre:$('tcNewName').value,limite:lim?Number(lim):0});box.reset();financeStatus('tcNewStatus','Tarjeta agregada. Completá cierre, vencimiento y extracto abajo.');await load();}catch(err){financeStatus('tcNewStatus',err.message,true);}});
 })();
+
+/* ---------- Face ID / huella (llaves de acceso) ---------- */
+const teguIsApple=()=>/iPhone|iPad|Macintosh/.test(navigator.userAgent);
+function teguPkSupported(){return !!(window.PublicKeyCredential&&sb&&sb.auth.signInWithPasskey);}
+function teguPkLabel(prefix){return prefix+' '+(teguIsApple()?'Face ID':'huella o Face ID');}
+function teguPkError(e){const n=e&&(e.name||e.code||'')+' '+(e.message||'');if(/NotAllowed|cancel|abort|timed out/i.test(n))return 'Se canceló o no hay una llave de tegu en este dispositivo. Entrá con tu correo y activalo en Mi cuenta.';if(/InvalidState|already/i.test(n))return 'Este dispositivo ya tiene Face ID activado para tu cuenta.';if(/passkey.*(disabled|not enabled)/i.test(n))return 'El acceso con Face ID no está disponible en este momento.';return teguErr(e).message;}
+$('authPasskey').onclick=async()=>{authMsg('Esperando tu Face ID…');$('authPasskey').disabled=true;
+  try{const {data,error}=await sb.auth.signInWithPasskey();if(error)throw error;if(!data||!data.session)throw new Error('No se pudo entrar.');store.set('tegu_pk','1');await teguAfterLogin(data.session);}
+  catch(e){authMsg(teguPkError(e),true);}finally{$('authPasskey').disabled=false;}};
+async function teguPkRender(){
+  const card=$('accPasskeyCard');if(!card)return;
+  if(demo||!teguUser||!teguPkSupported()){card.hidden=!!(teguUser&&!teguPkSupported());$('accPkList').replaceChildren();return;}
+  card.hidden=false;$('accPkTitle').textContent=teguPkLabel('Entrar con');
+  try{const {data,error}=await sb.auth.passkey.list();if(error)throw error;const list=data||[];
+    $('accPkList').replaceChildren(...list.map(k=>h('div',{class:'item'},h('div',{class:'main'},h('div',{class:'title'},k.friendly_name||'Llave de acceso'),h('div',{class:'sub'},'Activada el '+dmy(String(k.created_at).slice(0,10))+(k.last_used_at?' · usada el '+dmy(String(k.last_used_at).slice(0,10)):''))),
+      h('button',{class:'btn sm',type:'button',onclick:async e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tocá de nuevo';return;}b.disabled=true;try{const {error}=await sb.auth.passkey.delete({passkeyId:k.id});if(error)throw error;financeStatus('accPkStatus','Quitada. Ese dispositivo ya no entra con Face ID.');teguPkRender();}catch(err){b.disabled=false;financeStatus('accPkStatus',teguPkError(err),true);}}},'Quitar'))));
+    $('accPkAdd').textContent=list.length?'Activar en otro dispositivo':'Activar en este dispositivo';}
+  catch(e){$('accPkList').replaceChildren();}
+}
+$('accPkAdd').onclick=async()=>{if(demo||!teguUser)return financeStatus('accPkStatus','Entrá a tu cuenta primero.',true);
+  financeStatus('accPkStatus','Seguí las instrucciones de tu dispositivo…');
+  try{const name=(teguIsApple()?(/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)?'iPad':'Mac'):(/Android/.test(navigator.userAgent)?'Android':'Computadora'));
+    const {error}=await sb.auth.registerPasskey({friendlyName:name});if(error)throw error;store.set('tegu_pk','1');financeStatus('accPkStatus','¡Listo! La próxima vez tocá "'+teguPkLabel('Entrar con')+'".');teguPkRender();}
+  catch(e){financeStatus('accPkStatus',teguPkError(e),true);}};
+// Ofrecerlo una sola vez después de entrar con el correo
+function teguPkOffer(){if(demo||!teguUser||!teguPkSupported()||store.get('tegu_pk')||store.get('tegu_pk_asked'))return;store.set('tegu_pk_asked','1');
+  setTimeout(()=>{const n=$('notice');if(!n.hidden)return;n.hidden=false;n.className='notice';n.replaceChildren(h('span',null,'Entrá más rápido la próxima vez. '),h('button',{class:'btn sm',type:'button',onclick:async()=>{n.hidden=true;go('settings');$('accPkAdd').click();}},teguPkLabel('Activar')),h('button',{class:'btn sm ghost',type:'button',onclick:()=>{n.hidden=true;}},'Ahora no'));},1500);}

@@ -29,6 +29,7 @@ AUTH = '''<div id="setup" class="setup" hidden>
       <h1>Tu plata, bajo control.</h1>
       <p class="hint" style="margin:6px 0 18px">Anotá tus gastos en segundos y mirá a dónde va tu plata. 45 días gratis, sin tarjeta.</p>
       <button class="btn block auth-google" type="button" id="authGoogle" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.1 7.1l3.6 2.8C6.6 7.4 9.1 5.4 12 5.4z"/></svg>Entrar con Google</button>
+      <button class="btn block auth-google" type="button" id="authPasskey" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1.3 4.4 1.3 6 0"/></svg><span id="authPasskeyLbl">Entrar con Face ID</span></button>
       <div class="auth-or" id="authOr" hidden><span>o con tu correo</span></div>
       <form id="authEmailForm" autocomplete="on">
         <div class="field"><label for="authEmail">Tu correo</label><input id="authEmail" type="email" inputmode="email" autocomplete="email" required placeholder="nombre@gmail.com"></div>
@@ -87,6 +88,13 @@ rep('''      <div class="page-head"><div><div class="eyebrow">Sistema</div><h1>A
           <div class="p-actions"><button class="btn" type="button" id="accExport">Descargar mis datos</button><button class="btn" type="button" id="accDeleteStart" style="color:var(--neg)">Borrar mi cuenta</button></div>
           <div id="accDeleteBox" hidden style="margin-top:12px"><label for="accDeleteConfirm">Escribí BORRAR para confirmar</label><div class="row" style="align-items:center"><input id="accDeleteConfirm" autocomplete="off"><button class="btn" type="button" id="accDeleteGo" style="background:var(--neg);color:#fff;border-color:var(--neg)">Borrar todo</button></div></div>
           <div class="status" id="accDataStatus" role="status"></div>
+        </div>
+        <div class="card" id="accPasskeyCard">
+          <h2 id="accPkTitle">Entrar con Face ID</h2>
+          <p class="hint" style="margin-top:4px" id="accPkHint">Activalo una vez en cada dispositivo y la próxima vez entrás con la cara o la huella, sin códigos. La llave queda guardada en tu teléfono (y en tu llavero de iCloud o Google), nunca en tegu.</p>
+          <div class="list" id="accPkList"></div>
+          <div class="p-actions"><button class="btn primary" type="button" id="accPkAdd">Activar en este dispositivo</button></div>
+          <div class="status" id="accPkStatus" role="status"></div>
         </div>
         <div class="card">
           <h2>Avisos automáticos</h2>

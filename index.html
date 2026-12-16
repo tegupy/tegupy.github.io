@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="tegu">
 <meta name="description" content="Tus finanzas personales en guaraníes.">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="config.js?v=202612152213"></script>
+<script src="config.js?v=202612152225"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -632,6 +632,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--surface-
       <h1>Tu plata, bajo control.</h1>
       <p class="hint" style="margin:6px 0 18px">Anotá tus gastos en segundos y mirá a dónde va tu plata. 45 días gratis, sin tarjeta.</p>
       <button class="btn block auth-google" type="button" id="authGoogle" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.1 7.1l3.6 2.8C6.6 7.4 9.1 5.4 12 5.4z"/></svg>Entrar con Google</button>
+      <button class="btn block auth-google" type="button" id="authPasskey" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1.3 4.4 1.3 6 0"/></svg><span id="authPasskeyLbl">Entrar con Face ID</span></button>
       <div class="auth-or" id="authOr" hidden><span>o con tu correo</span></div>
       <form id="authEmailForm" autocomplete="on">
         <div class="field"><label for="authEmail">Tu correo</label><input id="authEmail" type="email" inputmode="email" autocomplete="email" required placeholder="nombre@gmail.com"></div>
@@ -897,6 +898,13 @@ textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--surface-
           <div class="p-actions"><button class="btn" type="button" id="accExport">Descargar mis datos</button><button class="btn" type="button" id="accDeleteStart" style="color:var(--neg)">Borrar mi cuenta</button></div>
           <div id="accDeleteBox" hidden style="margin-top:12px"><label for="accDeleteConfirm">Escribí BORRAR para confirmar</label><div class="row" style="align-items:center"><input id="accDeleteConfirm" autocomplete="off"><button class="btn" type="button" id="accDeleteGo" style="background:var(--neg);color:#fff;border-color:var(--neg)">Borrar todo</button></div></div>
           <div class="status" id="accDataStatus" role="status"></div>
+        </div>
+        <div class="card" id="accPasskeyCard">
+          <h2 id="accPkTitle">Entrar con Face ID</h2>
+          <p class="hint" style="margin-top:4px" id="accPkHint">Activalo una vez en cada dispositivo y la próxima vez entrás con la cara o la huella, sin códigos. La llave queda guardada en tu teléfono (y en tu llavero de iCloud o Google), nunca en tegu.</p>
+          <div class="list" id="accPkList"></div>
+          <div class="p-actions"><button class="btn primary" type="button" id="accPkAdd">Activar en este dispositivo</button></div>
+          <div class="status" id="accPkStatus" role="status"></div>
         </div>
         <div class="card">
           <h2>Avisos automáticos</h2>
@@ -2071,7 +2079,7 @@ function authMsg(t,err){$('setupStatus').textContent=t||'';$('setupStatus').clas
 function showAuth(msg){
   $('setup').hidden=false;document.body.classList.add('lock');authStep('authStart');authMsg(msg,!!msg);
   if(!TEGU_OK){authMsg('tegu todavía no está conectado a su base de datos. Mientras tanto podés ver la demo.',true);$('authEmailForm').hidden=true;return;}
-  $('authGoogle').hidden=!TEGU_CFG.google;$('authOr').hidden=!TEGU_CFG.google;
+  $('authGoogle').hidden=!TEGU_CFG.google;$('authPasskey').hidden=!teguPkSupported();$('authOr').hidden=!(TEGU_CFG.google||teguPkSupported());$('authPasskeyLbl').textContent=teguPkLabel('Entrar con');
   setTimeout(()=>$('authEmail').focus(),60);
 }
 async function sendCode(){
@@ -2115,7 +2123,7 @@ async function teguAfterLogin(session){
 }
 async function teguBoot(){
   if(!TEGU_OK){if(store.get('fc_demo')){demo=true;load();}else showAuth();return;}
-  sb=supabase.createClient(TEGU_CFG.url,TEGU_CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+  sb=supabase.createClient(TEGU_CFG.url,TEGU_CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',experimental:{passkey:true}}});
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT'&&teguUser){teguUser=null;store.del('tegu_cache');location.reload();}else if(ev==='SIGNED_IN'&&session&&!teguUser){teguAfterLogin(session);}});
   const {data:{session}}=await sb.auth.getSession();
   if(session)return teguAfterLogin(session);
@@ -2128,6 +2136,7 @@ function teguPaid(){return !!(teguProfile&&teguProfile.paid_until&&teguProfile.p
 function teguBuyLink(){const n=String(TEGU_CFG.whatsapp||'').replace(/\D/g,'');const t='Hola! Quiero activar mi plan de tegu. Mi correo es '+(teguUser?teguUser.email:'');return n?'https://wa.me/'+n+'?text='+encodeURIComponent(t):'mailto:'+(TEGU_CFG.email||'')+'?subject=Plan%20tegu&body='+encodeURIComponent(t);}
 function teguAfterData(){
   if(demo||!teguUser||!teguProfile)return;
+  teguPkRender();teguPkOffer();
   const name=teguProfile.nombre||'';$('helloName').textContent=name?'Hola, '+name.split(' ')[0]:'Hola';
   const left=teguDaysLeft(),paid=teguPaid(),n=$('notice');
   if(!paid&&left<=0){n.hidden=false;n.className='notice error';n.replaceChildren(h('span',null,'Tu prueba gratis terminó. Tus datos siguen acá: podés verlos y descargarlos. Para seguir anotando, '),h('a',{href:teguBuyLink(),target:'_blank',rel:'noopener'},'activá tu plan'),'.');}
@@ -2187,6 +2196,33 @@ function teguDetailActions(r){
   $('tcNewLimit').addEventListener('input',()=>{const v=$('tcNewLimit').value.replace(/\D/g,'');$('tcNewLimit').value=v?fmtNum(Number(v)):'';});
   box.addEventListener('submit',async e=>{e.preventDefault();if(demo||!teguUser)return financeStatus('tcNewStatus','Entrá a tu cuenta para guardar.',true);try{const lim=$('tcNewLimit').value.replace(/\D/g,'');await rpc('crearTarjeta',{banco:$('tcNewBank').value,nombre:$('tcNewName').value,limite:lim?Number(lim):0});box.reset();financeStatus('tcNewStatus','Tarjeta agregada. Completá cierre, vencimiento y extracto abajo.');await load();}catch(err){financeStatus('tcNewStatus',err.message,true);}});
 })();
+
+/* ---------- Face ID / huella (llaves de acceso) ---------- */
+const teguIsApple=()=>/iPhone|iPad|Macintosh/.test(navigator.userAgent);
+function teguPkSupported(){return !!(window.PublicKeyCredential&&sb&&sb.auth.signInWithPasskey);}
+function teguPkLabel(prefix){return prefix+' '+(teguIsApple()?'Face ID':'huella o Face ID');}
+function teguPkError(e){const n=e&&(e.name||e.code||'')+' '+(e.message||'');if(/NotAllowed|cancel|abort|timed out/i.test(n))return 'Se canceló o no hay una llave de tegu en este dispositivo. Entrá con tu correo y activalo en Mi cuenta.';if(/InvalidState|already/i.test(n))return 'Este dispositivo ya tiene Face ID activado para tu cuenta.';if(/passkey.*(disabled|not enabled)/i.test(n))return 'El acceso con Face ID no está disponible en este momento.';return teguErr(e).message;}
+$('authPasskey').onclick=async()=>{authMsg('Esperando tu Face ID…');$('authPasskey').disabled=true;
+  try{const {data,error}=await sb.auth.signInWithPasskey();if(error)throw error;if(!data||!data.session)throw new Error('No se pudo entrar.');store.set('tegu_pk','1');await teguAfterLogin(data.session);}
+  catch(e){authMsg(teguPkError(e),true);}finally{$('authPasskey').disabled=false;}};
+async function teguPkRender(){
+  const card=$('accPasskeyCard');if(!card)return;
+  if(demo||!teguUser||!teguPkSupported()){card.hidden=!!(teguUser&&!teguPkSupported());$('accPkList').replaceChildren();return;}
+  card.hidden=false;$('accPkTitle').textContent=teguPkLabel('Entrar con');
+  try{const {data,error}=await sb.auth.passkey.list();if(error)throw error;const list=data||[];
+    $('accPkList').replaceChildren(...list.map(k=>h('div',{class:'item'},h('div',{class:'main'},h('div',{class:'title'},k.friendly_name||'Llave de acceso'),h('div',{class:'sub'},'Activada el '+dmy(String(k.created_at).slice(0,10))+(k.last_used_at?' · usada el '+dmy(String(k.last_used_at).slice(0,10)):''))),
+      h('button',{class:'btn sm',type:'button',onclick:async e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tocá de nuevo';return;}b.disabled=true;try{const {error}=await sb.auth.passkey.delete({passkeyId:k.id});if(error)throw error;financeStatus('accPkStatus','Quitada. Ese dispositivo ya no entra con Face ID.');teguPkRender();}catch(err){b.disabled=false;financeStatus('accPkStatus',teguPkError(err),true);}}},'Quitar'))));
+    $('accPkAdd').textContent=list.length?'Activar en otro dispositivo':'Activar en este dispositivo';}
+  catch(e){$('accPkList').replaceChildren();}
+}
+$('accPkAdd').onclick=async()=>{if(demo||!teguUser)return financeStatus('accPkStatus','Entrá a tu cuenta primero.',true);
+  financeStatus('accPkStatus','Seguí las instrucciones de tu dispositivo…');
+  try{const name=(teguIsApple()?(/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)?'iPad':'Mac'):(/Android/.test(navigator.userAgent)?'Android':'Computadora'));
+    const {error}=await sb.auth.registerPasskey({friendlyName:name});if(error)throw error;store.set('tegu_pk','1');financeStatus('accPkStatus','¡Listo! La próxima vez tocá "'+teguPkLabel('Entrar con')+'".');teguPkRender();}
+  catch(e){financeStatus('accPkStatus',teguPkError(e),true);}};
+// Ofrecerlo una sola vez después de entrar con el correo
+function teguPkOffer(){if(demo||!teguUser||!teguPkSupported()||store.get('tegu_pk')||store.get('tegu_pk_asked'))return;store.set('tegu_pk_asked','1');
+  setTimeout(()=>{const n=$('notice');if(!n.hidden)return;n.hidden=false;n.className='notice';n.replaceChildren(h('span',null,'Entrá más rápido la próxima vez. '),h('button',{class:'btn sm',type:'button',onclick:async()=>{n.hidden=true;go('settings');$('accPkAdd').click();}},teguPkLabel('Activar')),h('button',{class:'btn sm ghost',type:'button',onclick:()=>{n.hidden=true;}},'Ahora no'));},1500);}
 
 /* ============ Vista de prueba (solo fuera de Apps Script) ============ */
 let demoCache=null;

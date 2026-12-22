@@ -148,3 +148,10 @@ html:not(.light) .pill.warn{color:var(--rosa)}
 .bz-c-body>a.btn{text-decoration:none;color:var(--text)}
 .bz-item b{padding-right:22px}
 .bz-cart>.field:nth-of-type(1){margin-top:14px}
+/* Subsecciones (menú simple) */
+.subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 18px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);width:max-content;max-width:100%}
+.subnav::-webkit-scrollbar{display:none}
+.subnav-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}
+.subnav-btn:hover{color:var(--text)}
+.subnav-btn.active{background:var(--accent-bg);color:var(--accent)}
+.subnav-btn .badge{margin-left:2px}

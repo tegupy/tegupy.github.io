@@ -753,21 +753,12 @@ html:not(.light) .g-legend i{border-color:var(--rosa)}
   <aside class="sidebar" aria-label="Navegación">
     <div class="brand"><button class="nav-toggle" type="button" id="navToggle" aria-label="Ocultar menú" aria-expanded="true" data-icon="menu"></button><span class="lbl tegu-logo"><svg class="tegu-sym" viewBox="8 8 49 49" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M15 9h34a6 6 0 0 1 0 12H15a6 6 0 0 1 0-12zM18.5 12.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z"/><path d="M32 21v17c0 11 9 17 19 13" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><path d="M26 29.5l-6 3.5M38 29.5l6 3.5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><span class="tegu-word">tegu</span></span></div>
     <button class="nav-item active" data-page="home" data-icon="home" title="Panel"><span class="lbl">Panel</span></button>
-    <button class="nav-item" data-page="mov" data-icon="list" title="Registros"><span class="lbl">Registros</span></button>
-    <button class="nav-item" data-page="inbox" data-icon="inbox" title="Por confirmar"><span class="lbl">Por confirmar</span><span class="badge" data-badge hidden>0</span></button>
+    <button class="nav-item" data-page="mov" data-icon="list" title="Registros"><span class="lbl">Registros</span><span class="badge" data-badge hidden>0</span></button>
     <button class="nav-item" data-page="plan" data-icon="calendar" title="Planificación"><span class="lbl">Planificación</span></button>
-    <button class="nav-item" data-page="fixed" data-icon="repeat" title="Gastos fijos"><span class="lbl">Gastos fijos</span></button>
-    <button class="nav-item" data-page="debt" data-icon="clock" title="Cuotas y deudas"><span class="lbl">Cuotas y deudas</span></button>
-    <button class="nav-item" data-page="budget" data-icon="target" title="Límites de gasto"><span class="lbl">Límites de gasto</span></button>
-    <button class="nav-item" data-page="goals" data-icon="flag" title="Metas"><span class="lbl">Metas</span></button>
-    <button class="nav-item" data-page="invoices" data-icon="receipt" title="Facturas"><span class="lbl">Facturas</span></button>
     <button class="nav-item" data-page="analysis" data-icon="chart" title="Estadísticas"><span class="lbl">Estadísticas</span></button>
-    <div class="nav-label lbl">Patrimonio</div>
-    <button class="nav-item" data-page="tc" data-icon="card" title="Tarjetas"><span class="lbl">Tarjetas</span></button>
-    <button class="nav-item" data-page="assets" data-icon="box" title="Activos"><span class="lbl">Activos</span></button>
-    <div class="nav-label lbl">Ajustes</div>
-    <button class="nav-item" data-page="customize" data-icon="sliders" title="Personalizar"><span class="lbl">Personalizar</span></button>
-    <button class="nav-item" data-page="settings" data-icon="zap" title="Mi cuenta"><span class="lbl">Mi cuenta</span></button>
+    <button class="nav-item" data-page="invoices" data-icon="receipt" title="Facturas"><span class="lbl">Facturas</span></button>
+    <button class="nav-item" data-page="tc" data-icon="card" title="Patrimonio"><span class="lbl">Patrimonio</span></button>
+    <button class="nav-item" data-page="settings" data-icon="sliders" title="Ajustes"><span class="lbl">Ajustes</span></button>
     <button class="btn primary block side-add" type="button" data-add data-icon="plus" title="Nuevo registro"><span class="lbl">Nuevo registro</span></button>
   </aside>
 
@@ -949,18 +940,11 @@ html:not(.light) .g-legend i{border-color:var(--rosa)}
     <section id="page-more" hidden>
       <div class="large-head"><h1>Más</h1></div>
       <div class="tiles more-tiles">
-        <button class="tile" data-goto="mov"><span class="ti" style="--c:#30d158" data-icon="list"></span><b>Registros</b></button>
         <button class="tile" data-goto="inbox"><span class="ti" style="--c:#ff9f0a" data-icon="inbox"></span><b>Por confirmar</b></button>
         <button class="tile" data-goto="plan"><span class="ti" style="--c:#1f6bff" data-icon="calendar"></span><b>Planificación</b></button>
-        <button class="tile" data-goto="fixed"><span class="ti" style="--c:#5e5ce6" data-icon="repeat"></span><b>Gastos fijos</b></button>
-        <button class="tile" data-goto="debt"><span class="ti" style="--c:#ff453a" data-icon="clock"></span><b>Cuotas y deudas</b></button>
-        <button class="tile" data-goto="budget"><span class="ti" style="--c:#ffd60a" data-icon="target"></span><b>Límites de gasto</b></button>
-        <button class="tile" data-goto="goals"><span class="ti" style="--c:#ff375f" data-icon="flag"></span><b>Metas</b></button>
         <button class="tile" data-goto="invoices"><span class="ti" style="--c:#0f9d6b" data-icon="receipt"></span><b>Facturas</b></button>
-        <button class="tile" data-goto="tc"><span class="ti" style="--c:#0a84ff" data-icon="card"></span><b>Tarjetas</b></button>
-        <button class="tile" data-goto="assets"><span class="ti" style="--c:#bf5af2" data-icon="box"></span><b>Activos</b></button>
-        <button class="tile" data-goto="customize"><span class="ti" style="--c:#ff375f" data-icon="sliders"></span><b>Personalizar</b></button>
-        <button class="tile" data-goto="settings"><span class="ti" style="--c:#64d2ff" data-icon="zap"></span><b>Mi cuenta</b></button>
+        <button class="tile" data-goto="tc"><span class="ti" style="--c:#0a84ff" data-icon="card"></span><b>Patrimonio</b></button>
+        <button class="tile" data-goto="settings"><span class="ti" style="--c:#64d2ff" data-icon="sliders"></span><b>Ajustes</b></button>
         <button class="tile" data-refresh><span class="ti" style="--c:#8e8e93" data-icon="refresh"></span><b>Actualizar</b></button>
         <button class="tile" type="button" id="openSheetLink"><span class="ti" style="--c:#34c759" data-icon="grid"></span><b>Abrir mi hoja</b></button>
       </div>
@@ -2495,5 +2479,6 @@ function gWheelCard(){
 }
 </script>
 <script src="business.js?v=202612221357"></script>
+<script src="menu.js?v=202612221435"></script>
 </body>
 </html>
